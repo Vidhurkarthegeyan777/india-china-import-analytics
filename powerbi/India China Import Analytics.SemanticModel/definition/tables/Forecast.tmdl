@@ -1,0 +1,90 @@
+table Forecast
+	lineageTag: d4efd214-08e5-5ee9-8e10-890317ae1f27
+
+	column date_key
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 73fb615d-c8bf-5a27-8d06-447369ad81eb
+		summarizeBy: none
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column commodity_id
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 45250fd6-7b65-5d26-a2d1-635b10d14662
+		summarizeBy: none
+		sourceColumn: commodity_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column Model
+		dataType: string
+		lineageTag: 1dfce4b0-4202-5818-bdc3-212dbb2ce0f1
+		summarizeBy: none
+		sourceColumn: Model
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Run Type'
+		dataType: string
+		lineageTag: e2b2b978-d9c7-5979-887f-1a341b6d5d11
+		summarizeBy: none
+		sourceColumn: Run Type
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Forecast US$ Mn'
+		dataType: double
+		formatString: #,0.00
+		isHidden
+		lineageTag: d627882a-1fc8-5a84-b4a6-b6846eb1d67b
+		summarizeBy: none
+		sourceColumn: Forecast US$ Mn
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Lower US$ Mn'
+		dataType: double
+		formatString: #,0.00
+		isHidden
+		lineageTag: ffb88d00-19a7-5c79-93a3-b4566d4fd8bb
+		summarizeBy: none
+		sourceColumn: Lower US$ Mn
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Upper US$ Mn'
+		dataType: double
+		formatString: #,0.00
+		isHidden
+		lineageTag: e621ff59-3271-5ea8-ae17-5bcd4dbfc5c8
+		summarizeBy: none
+		sourceColumn: Upper US$ Mn
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Is Best Model'
+		dataType: int64
+		formatString: 0
+		lineageTag: 7ecbda0a-2adf-5989-bff1-30d5c6795705
+		summarizeBy: none
+		sourceColumn: Is Best Model
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Forecast = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document ( File.Contents ( Text.TrimEnd ( DataFolder, {"\", "/"} ) & "\fact_forecast.csv" ), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv] ),
+					Promoted = Table.PromoteHeaders ( Source, [PromoteAllScalars = true] ),
+					Typed = Table.TransformColumnTypes ( Promoted, {{"date_key", Int64.Type}, {"commodity_id", Int64.Type}, {"model", type text}, {"run_type", type text}, {"forecast_usd_mn", type number}, {"lower_usd_mn", type number}, {"upper_usd_mn", type number}, {"is_best_model", Int64.Type}}, "en-US" ),
+					Renamed = Table.RenameColumns ( Typed, {{"model", "Model"}, {"run_type", "Run Type"}, {"forecast_usd_mn", "Forecast US$ Mn"}, {"lower_usd_mn", "Lower US$ Mn"}, {"upper_usd_mn", "Upper US$ Mn"}, {"is_best_model", "Is Best Model"}} )
+				in
+					Renamed
+
+	annotation PBI_ResultType = Table

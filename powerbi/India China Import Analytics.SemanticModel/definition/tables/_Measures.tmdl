@@ -1,0 +1,244 @@
+table _Measures
+	lineageTag: bfdfc6d7-9e81-5519-a814-b5b12ffadec2
+
+	/// Import value in US$ million
+	measure 'Imports (US$ Mn)' = SUM ( Imports[Value US$ Mn] )
+		formatString: #,0
+		displayFolder: 1 Imports
+		lineageTag: 61f70974-d79a-5111-aeba-4d854807bea7
+
+	/// Import value in US$ billion
+	measure 'Imports (US$ Bn)' = DIVIDE ( [Imports (US$ Mn)], 1000 )
+		formatString: #,0.00
+		displayFolder: 1 Imports
+		lineageTag: e9998b29-29bc-5a9d-bc11-c72f7139f535
+
+	/// Import value in Rs crore
+	measure 'Imports (Rs Cr)' = SUM ( Imports[Value Rs Cr] )
+		formatString: #,0
+		displayFolder: 1 Imports
+		lineageTag: ac9a3a40-10f3-5a80-9148-28db1829685b
+
+	/// Imports from China, US$ million
+	measure 'China Imports (US$ Mn)' = CALCULATE ( [Imports (US$ Mn)], Country[Country] = "China" )
+		formatString: #,0
+		displayFolder: 1 Imports
+		lineageTag: acf94c2f-7c8c-57c0-8cab-30c463184bb9
+
+	/// Imports from China, US$ billion
+	measure 'China Imports (US$ Bn)' = DIVIDE ( [China Imports (US$ Mn)], 1000 )
+		formatString: #,0.00
+		displayFolder: 1 Imports
+		lineageTag: e83c93ec-b0d7-5da8-a795-f815dc42ef90
+
+	/// Imports from all 9 tracked suppliers
+	measure 'All 9 Suppliers (US$ Mn)' = CALCULATE ( [Imports (US$ Mn)], REMOVEFILTERS ( Country ) )
+		formatString: #,0
+		displayFolder: 1 Imports
+		lineageTag: a6fc82a6-c937-588a-a8d3-cfbfa91d2b34
+
+	/// China's share of imports from the 9 tracked suppliers
+	measure 'China Share %' = DIVIDE ( [China Imports (US$ Mn)], [All 9 Suppliers (US$ Mn)] )
+		formatString: 0.0%
+		displayFolder: 2 Share
+		lineageTag: a0326489-be5f-5bda-8a26-8c02adf015ca
+
+	/// Share of the selected country / group in imports from the 9 suppliers
+	measure 'Supplier Share %' = DIVIDE ( [Imports (US$ Mn)], [All 9 Suppliers (US$ Mn)] )
+		formatString: 0.0%
+		displayFolder: 2 Share
+		lineageTag: 7d3d5c3c-f811-5eb8-b514-ab0f9c63de4c
+
+	/// Same months one year earlier
+	measure 'Imports PY (US$ Mn)' = ```
+			VAR _months = VALUES ( 'Calendar'[Month Index] )
+			RETURN
+				CALCULATE (
+					[Imports (US$ Mn)],
+					REMOVEFILTERS ( 'Calendar' ),
+					TREATAS ( SELECTCOLUMNS ( _months, "MonthIndex", 'Calendar'[Month Index] - 12 ), 'Calendar'[Month Index] )
+				)
+			```
+		formatString: #,0
+		displayFolder: 3 Growth
+		lineageTag: 55850f55-1fc2-5484-845b-478d23842412
+
+	/// Year-on-year change
+	measure 'YoY %' = ```
+			VAR _cur = [Imports (US$ Mn)]
+			VAR _py = [Imports PY (US$ Mn)]
+			RETURN IF ( NOT ISBLANK ( _cur ) && _py > 0, _cur / _py - 1 )
+			```
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 3 Growth
+		lineageTag: a34a7a6a-4ece-5841-a80e-49ea265a9d4d
+
+	/// Year-on-year change in imports from China
+	measure 'China YoY %' = CALCULATE ( [YoY %], Country[Country] = "China" )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 3 Growth
+		lineageTag: 9dca4a02-1ada-5c34-adcb-d458362e8fbf
+
+	/// Sum of the last 12 months
+	measure 'Rolling 12M (US$ Mn)' = ```
+			VAR _mx = MAX ( 'Calendar'[Month Index] )
+			VAR _first = CALCULATE ( MIN ( 'Calendar'[Month Index] ), REMOVEFILTERS ( 'Calendar' ) )
+			VAR _hasActuals = MAX ( 'Calendar'[Has Actuals] ) = 1
+			RETURN
+				IF (
+					_hasActuals && _mx >= _first + 11,
+					CALCULATE (
+						[Imports (US$ Mn)],
+						REMOVEFILTERS ( 'Calendar' ),
+						'Calendar'[Month Index] > _mx - 12,
+						'Calendar'[Month Index] <= _mx
+					)
+				)
+			```
+		formatString: #,0
+		displayFolder: 3 Growth
+		lineageTag: 714e186f-007b-5b62-909e-5066ddbd912e
+
+	/// Sum of the last 12 months, US$ billion
+	measure 'Rolling 12M (US$ Bn)' = DIVIDE ( [Rolling 12M (US$ Mn)], 1000 )
+		formatString: #,0.00
+		displayFolder: 3 Growth
+		lineageTag: c402b76b-259f-5165-9c85-ea175ebdd999
+
+	/// Share of the last-12-month total
+	measure 'Supplier Share R12M %' = DIVIDE ( [Rolling 12M (US$ Mn)], CALCULATE ( [Rolling 12M (US$ Mn)], REMOVEFILTERS ( Country ) ) )
+		formatString: 0.0%
+		displayFolder: 2 Share
+		lineageTag: b1f359d7-9c26-51a2-be29-2a59c1856737
+
+	/// Imports from China in the latest 12 months of data (ignores date filters)
+	measure 'China L12M (US$ Bn)' = ```
+			VAR _mx = CALCULATE ( MAX ( 'Calendar'[Month Index] ), REMOVEFILTERS ( 'Calendar' ), 'Calendar'[Has Actuals] = 1 )
+			RETURN
+				DIVIDE (
+					CALCULATE ( [China Imports (US$ Mn)], REMOVEFILTERS ( 'Calendar' ), 'Calendar'[Month Index] > _mx - 12, 'Calendar'[Month Index] <= _mx ),
+					1000
+				)
+			```
+		formatString: #,0.0
+		displayFolder: 4 Latest
+		lineageTag: 9e792377-dda5-5ec8-b439-2f06520e060e
+
+	/// Imports from China in the 12 months before that
+	measure 'China Prev L12M (US$ Bn)' = ```
+			VAR _mx = CALCULATE ( MAX ( 'Calendar'[Month Index] ), REMOVEFILTERS ( 'Calendar' ), 'Calendar'[Has Actuals] = 1 )
+			RETURN
+				DIVIDE (
+					CALCULATE ( [China Imports (US$ Mn)], REMOVEFILTERS ( 'Calendar' ), 'Calendar'[Month Index] > _mx - 24, 'Calendar'[Month Index] <= _mx - 12 ),
+					1000
+				)
+			```
+		formatString: #,0.0
+		displayFolder: 4 Latest
+		lineageTag: 7e021fca-ccc7-58aa-ad84-4e893b8e8d8c
+
+	/// Growth of the latest 12 months vs the 12 months before
+	measure 'China L12M Growth %' = DIVIDE ( [China L12M (US$ Bn)], [China Prev L12M (US$ Bn)] ) - 1
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 4 Latest
+		lineageTag: 5d3cd72e-69d3-5b78-911f-e067678846c4
+
+	/// China's share of the 9 suppliers in the latest 12 months
+	measure 'China Share L12M %' = ```
+			VAR _mx = CALCULATE ( MAX ( 'Calendar'[Month Index] ), REMOVEFILTERS ( 'Calendar' ), 'Calendar'[Has Actuals] = 1 )
+			RETURN
+				DIVIDE (
+					CALCULATE ( [China Imports (US$ Mn)], REMOVEFILTERS ( 'Calendar' ), 'Calendar'[Month Index] > _mx - 12, 'Calendar'[Month Index] <= _mx ),
+					CALCULATE ( [Imports (US$ Mn)], REMOVEFILTERS ( 'Calendar' ), REMOVEFILTERS ( Country ), 'Calendar'[Month Index] > _mx - 12, 'Calendar'[Month Index] <= _mx )
+				)
+			```
+		formatString: 0.0%
+		displayFolder: 4 Latest
+		lineageTag: a496a810-8d84-5f51-b187-a6ce3a8d0137
+
+	/// Last month with actual data
+	measure 'Latest Data Month' = FORMAT ( CALCULATE ( MAX ( 'Calendar'[Month Start] ), REMOVEFILTERS ( 'Calendar' ), 'Calendar'[Has Actuals] = 1 ), "mmm yyyy" )
+		displayFolder: 4 Latest
+		lineageTag: 53a2ac56-0c05-5ec9-87b7-dec2b9425d2f
+
+	/// Forecast of imports from China (best model per commodity)
+	measure 'Forecast (US$ Mn)' = CALCULATE ( SUM ( Forecast[Forecast US$ Mn] ), Forecast[Is Best Model] = 1, Forecast[Run Type] = "future" )
+		formatString: #,0
+		displayFolder: 5 Forecast
+		lineageTag: db725f88-3318-5a0c-817e-d25758ec5679
+
+	/// Lower end of the 80% interval
+	measure 'Forecast Lower (US$ Mn)' = CALCULATE ( SUM ( Forecast[Lower US$ Mn] ), Forecast[Is Best Model] = 1, Forecast[Run Type] = "future" )
+		formatString: #,0
+		displayFolder: 5 Forecast
+		lineageTag: 4134e581-1a58-56f5-99e2-b2f883afeb00
+
+	/// Upper end of the 80% interval
+	measure 'Forecast Upper (US$ Mn)' = CALCULATE ( SUM ( Forecast[Upper US$ Mn] ), Forecast[Is Best Model] = 1, Forecast[Run Type] = "future" )
+		formatString: #,0
+		displayFolder: 5 Forecast
+		lineageTag: 4542366a-0777-55df-bb92-f3590430247a
+
+	/// Forecast, US$ billion
+	measure 'Forecast (US$ Bn)' = DIVIDE ( [Forecast (US$ Mn)], 1000 )
+		formatString: #,0.00
+		displayFolder: 5 Forecast
+		lineageTag: 526f8e26-a5b9-5463-8094-26c8de8c8261
+
+	/// Best model's prediction for Nov 2025-Oct 2026 (made without seeing those months)
+	measure 'Backtest Forecast (US$ Mn)' = CALCULATE ( SUM ( Forecast[Forecast US$ Mn] ), Forecast[Is Best Model] = 1, Forecast[Run Type] = "backtest" )
+		formatString: #,0
+		displayFolder: 5 Forecast
+		lineageTag: 74ab9f06-a58e-5a22-b973-510a1b22cace
+
+	/// Total forecast, Nov 2026-Oct 2027
+	measure 'Forecast Next 12M (US$ Bn)' = DIVIDE ( CALCULATE ( [Forecast (US$ Mn)], REMOVEFILTERS ( 'Calendar' ) ), 1000 )
+		formatString: #,0.0
+		displayFolder: 5 Forecast
+		lineageTag: 116d1146-ec66-5406-93be-a743744b2945
+
+	/// Forecast next 12 months vs latest 12 months
+	measure 'Expected Growth %' = ```
+			VAR _f = [Forecast Next 12M (US$ Bn)]
+			VAR _l = [China L12M (US$ Bn)]
+			RETURN IF ( _f > 0 && _l > 0, _f / _l - 1 )
+			```
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 5 Forecast
+		lineageTag: 764cc046-e539-5461-96d9-e985533f6e98
+
+	/// Average back-test error of the chosen models
+	measure 'Best Model sMAPE' = CALCULATE ( AVERAGE ( 'Model Metrics'[sMAPE] ), 'Model Metrics'[Is Best Model] = 1 )
+		formatString: 0.0%
+		displayFolder: 5 Forecast
+		lineageTag: de7cfae9-ecfc-57f6-a3ea-4ef8c183ca6c
+
+	/// Average back-test error
+	measure 'Avg sMAPE' = AVERAGE ( 'Model Metrics'[sMAPE] )
+		formatString: 0.0%
+		displayFolder: 5 Forecast
+		lineageTag: e416d42c-898e-51a6-b965-52171953be14
+
+	/// Number of commodities where this model was best
+	measure 'Commodities Won' = CALCULATE ( COUNTROWS ( 'Model Metrics' ), 'Model Metrics'[Is Best Model] = 1 )
+		formatString: 0
+		displayFolder: 5 Forecast
+		lineageTag: f50cbb3e-a775-5e11-8b43-166989214c8a
+
+	column Value
+		isHidden
+		formatString: 0
+		lineageTag: 896f5912-ced2-5728-9143-c7d62db23ebc
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Value]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _Measures = calculated
+		mode: import
+		source = ```
+				{0}
+				```
+
+	annotation PBI_Id = c86a7298e6635ebfa60d12b193e76735

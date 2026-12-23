@@ -1,0 +1,26 @@
+commodity_id,commodity_code,commodity_name,commodity_label,sector,fy2026_rank,fy2026_china_usd_mn
+1,P2,ELECTRONICS COMPONENTS,Electronics Components,Electronics,1,14466.24
+2,P4,TELECOM INSTRUMENTS,Telecom Instruments,Electronics,2,13766.27
+3,N6,INDL. MACHNRY FOR DAIRY ETC,Industrial Machinery (Dairy etc.),Machinery & Electrical,3,10377.82
+4,O9,"COMPUTER HARDWARE, PERIPHERALS",Computer Hardware & Peripherals,Electronics,4,9444.33
+5,N4,ELECTRIC MACHINERY AND EQUIPME,Electric Machinery & Equipment,Machinery & Electrical,5,5218.51
+6,I3,ORGANIC CHEMICALS,Organic Chemicals,Chemicals,6,5000.45
+7,P3,ELECTRONICS INSTRUMENTS,Electronics Instruments,Electronics,7,4922.26
+8,M5,ACCUMULATORS AND BATTERIES,Accumulators & Batteries,Machinery & Electrical,8,4438.8
+9,K8,PLASTIC RAW MATERIALS,Plastic Raw Materials,Plastics,9,3818.67
+10,I7,RESIDUL CHEMICL AND ALLED PROD,Residual Chemicals & Allied Products,Chemicals,10,3699.6
+11,H5,"BULK DRUGS, DRUG INTERMEDIATES",Bulk Drugs & Intermediates,Pharmaceuticals,11,3286.02
+12,O1,OTHER MISC. ENGINEERING ITEMS,Other Misc. Engineering Items,Engineering Goods,12,3133.27
+13,L5,"ALUMINIUM, PRODUCTS OF ALUMINM",Aluminium & Products,Metals,13,2628.71
+14,L4,PRODUCTS OF IRON AND STEEL,Products of Iron & Steel,Metals,14,2501.39
+15,N1,"AC, REFRIGERATION MACHNRY ETC",AC & Refrigeration Machinery,Machinery & Electrical,15,2372.27
+16,H3,FERTILEZERS MANUFACTURED,Fertilisers (Manufactured),Fertilisers,16,2330.94
+17,M3,AUTO COMPONENTS/PARTS,Auto Components & Parts,Automotive,17,2326.42
+18,Q3,"MANMADE YARN,FABRICS,MADEUPS",Man-made Yarn & Fabrics,Textiles,18,2214.39
+19,P1,CONSUMER ELECTRONICS,Consumer Electronics,Electronics,19,2132.58
+20,N3,"CRANES, LIFTS AND WINCHES","Cranes, Lifts & Winches",Machinery & Electrical,20,2034.57
+21,J6,GLASS AND GLASSWARE,Glass & Glassware,Glass & Ceramics,21,1818.15
+22,M7,MACHINE TOOLS,Machine Tools,Machinery & Electrical,22,1815.98
+23,K9,"PLASTC SHT, FILM, PLTS ETC",Plastic Sheets & Film,Plastics,23,1596.01
+24,L3,IRON AND STEEL,Iron & Steel,Metals,24,1571.0
+25,N9,OTHER CONSTRUCTION MACHINERY,Other Construction Machinery,Machinery & Electrical,25,1375.45

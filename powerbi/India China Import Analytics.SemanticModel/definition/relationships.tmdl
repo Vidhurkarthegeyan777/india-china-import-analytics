@@ -1,0 +1,23 @@
+relationship b970a776-fcb5-529b-b597-4be41256f112
+	fromColumn: Imports.date_key
+	toColumn: Calendar.date_key
+
+relationship e092711a-e651-52ed-9f0b-396c749fff79
+	fromColumn: Imports.commodity_id
+	toColumn: Commodity.commodity_id
+
+relationship f7c1623f-b2ab-5e9e-bd23-352e4db9b5be
+	fromColumn: Imports.country_id
+	toColumn: Country.country_id
+
+relationship 246efd8f-559d-5251-8f86-b16ae6a200dd
+	fromColumn: Forecast.date_key
+	toColumn: Calendar.date_key
+
+relationship 6a578dcb-bf5a-59de-8ee2-1a1af46b219d
+	fromColumn: Forecast.commodity_id
+	toColumn: Commodity.commodity_id
+
+relationship 84bddb96-3ac1-513b-ae14-2b9063c36fbb
+	fromColumn: 'Model Metrics'.commodity_id
+	toColumn: Commodity.commodity_id

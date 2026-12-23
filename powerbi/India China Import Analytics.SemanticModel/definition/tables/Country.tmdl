@@ -1,0 +1,68 @@
+table Country
+	lineageTag: eae4f5db-0624-5c53-bf32-9263f0b3eb38
+
+	column country_id
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 9acf9eb5-71cb-58f9-8ffd-d8a887ab4a94
+		summarizeBy: none
+		sourceColumn: country_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'TradeStat Code'
+		dataType: int64
+		formatString: 0
+		lineageTag: 42b60773-8c5c-55a4-9425-bf9d728f5da3
+		summarizeBy: none
+		sourceColumn: TradeStat Code
+
+		annotation SummarizationSetBy = Automatic
+
+	column Country
+		dataType: string
+		lineageTag: d6d6d526-f9ff-5542-ae6e-5ca524604200
+		summarizeBy: none
+		sourceColumn: Country
+
+		annotation SummarizationSetBy = Automatic
+
+	column Region
+		dataType: string
+		lineageTag: bd458c5a-cee1-5790-b90c-c9bf829b16db
+		summarizeBy: none
+		sourceColumn: Region
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Supplier Group'
+		dataType: string
+		lineageTag: 88e96424-6584-5ddd-be6f-a6f9cd0d27b4
+		summarizeBy: none
+		sourceColumn: Supplier Group
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Is China'
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 00059fe3-53b6-53ed-84fd-96ea98ef1f83
+		summarizeBy: none
+		sourceColumn: Is China
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Country = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document ( File.Contents ( Text.TrimEnd ( DataFolder, {"\", "/"} ) & "\dim_country.csv" ), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv] ),
+					Promoted = Table.PromoteHeaders ( Source, [PromoteAllScalars = true] ),
+					Typed = Table.TransformColumnTypes ( Promoted, {{"country_id", Int64.Type}, {"tradestat_code", Int64.Type}, {"country_name", type text}, {"region", type text}, {"supplier_group", type text}, {"is_china", Int64.Type}}, "en-US" ),
+					Renamed = Table.RenameColumns ( Typed, {{"tradestat_code", "TradeStat Code"}, {"country_name", "Country"}, {"region", "Region"}, {"supplier_group", "Supplier Group"}, {"is_china", "Is China"}} )
+				in
+					Renamed
+
+	annotation PBI_ResultType = Table

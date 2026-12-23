@@ -1,0 +1,127 @@
+table Calendar
+	lineageTag: cf5a2b14-69bf-517e-8311-82a042e79172
+
+	column date_key
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 0494b20d-8498-57aa-83b4-86b0bc758c19
+		summarizeBy: none
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month Start'
+		dataType: dateTime
+		formatString: mmm yyyy
+		lineageTag: 71235988-bed8-5c8d-a0cb-1c3fa43e87d7
+		summarizeBy: none
+		sourceColumn: Month Start
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: 5faa0e8b-ac5a-5550-8561-e3dbb6cd2af4
+		summarizeBy: none
+		sourceColumn: Year
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month No'
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 53e78597-3c40-5509-9eed-816fb97eddfb
+		summarizeBy: none
+		sourceColumn: Month No
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month
+		dataType: string
+		lineageTag: 4b057fc8-b1bd-5467-9f72-99a4af4b6c79
+		summarizeBy: none
+		sourceColumn: Month
+		sortByColumn: 'FY Month No'
+
+		annotation SummarizationSetBy = Automatic
+
+	column Quarter
+		dataType: string
+		lineageTag: 8dc8a33e-d06d-512a-8ffe-1e5c62ee8c3d
+		summarizeBy: none
+		sourceColumn: Quarter
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Financial Year'
+		dataType: string
+		lineageTag: 3287730f-ec62-5453-9a13-e8217401838c
+		summarizeBy: none
+		sourceColumn: Financial Year
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'FY Quarter'
+		dataType: string
+		lineageTag: 8df59220-3615-5384-9878-b5972f2f0b9a
+		summarizeBy: none
+		sourceColumn: FY Quarter
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'FY Month No'
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 49cf87b6-e565-573d-a27d-9c60bfe6069a
+		summarizeBy: none
+		sourceColumn: FY Month No
+
+		annotation SummarizationSetBy = Automatic
+
+	column Period
+		dataType: string
+		lineageTag: 30a1a7cb-3228-5494-a0ff-6d9eb769e75b
+		summarizeBy: none
+		sourceColumn: Period
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Has Actuals'
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: feb24b3e-9e95-58f9-86a0-0e97564b4136
+		summarizeBy: none
+		sourceColumn: Has Actuals
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month Index'
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: aaf9f7d9-00ed-5f03-9c18-82f2f9bec1c4
+		summarizeBy: none
+		sourceColumn: Month Index
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Calendar = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document ( File.Contents ( Text.TrimEnd ( DataFolder, {"\", "/"} ) & "\dim_date.csv" ), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv] ),
+					Promoted = Table.PromoteHeaders ( Source, [PromoteAllScalars = true] ),
+					Typed = Table.TransformColumnTypes ( Promoted, {{"date_key", Int64.Type}, {"month_start", type date}, {"year", Int64.Type}, {"month_no", Int64.Type}, {"month_name", type text}, {"quarter", type text}, {"fiscal_year", type text}, {"fy_quarter", type text}, {"fy_month_no", Int64.Type}, {"period_ym", type text}, {"has_actuals", Int64.Type}}, "en-US" ),
+					Renamed = Table.RenameColumns ( Typed, {{"month_start", "Month Start"}, {"year", "Year"}, {"month_no", "Month No"}, {"month_name", "Month"}, {"quarter", "Quarter"}, {"fiscal_year", "Financial Year"}, {"fy_quarter", "FY Quarter"}, {"fy_month_no", "FY Month No"}, {"period_ym", "Period"}, {"has_actuals", "Has Actuals"}} ),
+					Added0 = Table.AddColumn ( Renamed, "Month Index", each [Year] * 12 + [Month No], Int64.Type )
+				in
+					Added0
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,10 @@
+country_id,tradestat_code,country_name,region,supplier_group,is_china
+1,77,China,East Asia,China,1
+2,423,USA,North America,Advanced economy,0
+3,205,Japan,East Asia,Advanced economy,0
+4,217,South Korea,East Asia,Advanced economy,0
+5,147,Germany,Europe,Advanced economy,0
+6,437,Vietnam,Southeast Asia,China+1 alternative,0
+7,75,Taiwan,East Asia,China+1 alternative,0
+8,179,Hong Kong,East Asia,Transshipment hub,0
+9,359,Singapore,Southeast Asia,Transshipment hub,0

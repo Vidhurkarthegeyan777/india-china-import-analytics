@@ -1,0 +1,20 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["DataFolder", "Commodity", "Country", "Calendar", "Imports", "Forecast", "Model Metrics"]
+
+ref table Commodity
+ref table Country
+ref table Calendar
+ref table Imports
+ref table Forecast
+ref table 'Model Metrics'
+ref table _Measures

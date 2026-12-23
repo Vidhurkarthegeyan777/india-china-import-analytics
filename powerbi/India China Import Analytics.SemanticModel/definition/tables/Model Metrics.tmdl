@@ -1,0 +1,69 @@
+table 'Model Metrics'
+	lineageTag: db3ac986-7de0-5586-8789-4e7a0295b7a9
+
+	column commodity_id
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: d5c2a140-d3da-5b32-aeb9-af195515d7bc
+		summarizeBy: none
+		sourceColumn: commodity_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column Model
+		dataType: string
+		lineageTag: c7e084f9-8672-57ba-ae97-c3235f0b7bee
+		summarizeBy: none
+		sourceColumn: Model
+
+		annotation SummarizationSetBy = Automatic
+
+	column MAPE
+		dataType: double
+		formatString: 0.0%
+		lineageTag: cf1883db-2d03-5b7e-8524-f067efc8a2fa
+		summarizeBy: none
+		sourceColumn: MAPE
+
+		annotation SummarizationSetBy = Automatic
+
+	column sMAPE
+		dataType: double
+		formatString: 0.0%
+		lineageTag: b1d74fd1-30f6-576e-9925-461c5ec06630
+		summarizeBy: none
+		sourceColumn: sMAPE
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'RMSE US$ Mn'
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 76c29c1b-9d17-51c8-882e-68d9ff948c5f
+		summarizeBy: none
+		sourceColumn: RMSE US$ Mn
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Is Best Model'
+		dataType: int64
+		formatString: 0
+		lineageTag: 249e7cfd-9fe9-5a61-b6ac-8e47f2435808
+		summarizeBy: none
+		sourceColumn: Is Best Model
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Model Metrics' = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document ( File.Contents ( Text.TrimEnd ( DataFolder, {"\", "/"} ) & "\model_metrics.csv" ), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv] ),
+					Promoted = Table.PromoteHeaders ( Source, [PromoteAllScalars = true] ),
+					Typed = Table.TransformColumnTypes ( Promoted, {{"commodity_id", Int64.Type}, {"model", type text}, {"mape", type number}, {"smape", type number}, {"rmse_usd_mn", type number}, {"is_best_model", Int64.Type}}, "en-US" ),
+					Renamed = Table.RenameColumns ( Typed, {{"model", "Model"}, {"mape", "MAPE"}, {"smape", "sMAPE"}, {"rmse_usd_mn", "RMSE US$ Mn"}, {"is_best_model", "Is Best Model"}} )
+				in
+					Renamed
+
+	annotation PBI_ResultType = Table

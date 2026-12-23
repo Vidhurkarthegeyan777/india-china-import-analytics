@@ -1,0 +1,76 @@
+table Commodity
+	lineageTag: 5bf968c6-7b5e-5912-acba-e73a82fb9ab1
+
+	column commodity_id
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: c3e4928f-5e98-5ea9-b2f6-03be998178be
+		summarizeBy: none
+		sourceColumn: commodity_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Commodity Code'
+		dataType: string
+		lineageTag: f8310770-1c25-5404-98db-8ed90eb8ba95
+		summarizeBy: none
+		sourceColumn: Commodity Code
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Commodity Name (TradeStat)'
+		dataType: string
+		lineageTag: 68791953-9c37-52ac-bf97-1c7463667d5a
+		summarizeBy: none
+		sourceColumn: Commodity Name (TradeStat)
+
+		annotation SummarizationSetBy = Automatic
+
+	column Commodity
+		dataType: string
+		lineageTag: 26c69768-7ec9-5bba-a6f9-a64129d3bd18
+		summarizeBy: none
+		sourceColumn: Commodity
+		sortByColumn: 'FY26 Rank'
+
+		annotation SummarizationSetBy = Automatic
+
+	column Sector
+		dataType: string
+		lineageTag: 5afbbcdd-44ef-5a75-a9e8-78dfc41687ca
+		summarizeBy: none
+		sourceColumn: Sector
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'FY26 Rank'
+		dataType: int64
+		formatString: 0
+		lineageTag: 1b7f06e5-18ad-5c3b-b107-ded42f86c600
+		summarizeBy: none
+		sourceColumn: FY26 Rank
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'FY26 China Imports (US$ Mn)'
+		dataType: double
+		formatString: #,0.00
+		lineageTag: c5323c7d-c87c-53ac-8569-e56bbd0ea8e5
+		summarizeBy: none
+		sourceColumn: FY26 China Imports (US$ Mn)
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Commodity = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document ( File.Contents ( Text.TrimEnd ( DataFolder, {"\", "/"} ) & "\dim_commodity.csv" ), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv] ),
+					Promoted = Table.PromoteHeaders ( Source, [PromoteAllScalars = true] ),
+					Typed = Table.TransformColumnTypes ( Promoted, {{"commodity_id", Int64.Type}, {"commodity_code", type text}, {"commodity_name", type text}, {"commodity_label", type text}, {"sector", type text}, {"fy2026_rank", Int64.Type}, {"fy2026_china_usd_mn", type number}}, "en-US" ),
+					Renamed = Table.RenameColumns ( Typed, {{"commodity_code", "Commodity Code"}, {"commodity_name", "Commodity Name (TradeStat)"}, {"commodity_label", "Commodity"}, {"sector", "Sector"}, {"fy2026_rank", "FY26 Rank"}, {"fy2026_china_usd_mn", "FY26 China Imports (US$ Mn)"}} )
+				in
+					Renamed
+
+	annotation PBI_ResultType = Table

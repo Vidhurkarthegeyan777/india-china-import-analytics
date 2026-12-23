@@ -1,0 +1,65 @@
+table Imports
+	lineageTag: 877f99db-127c-572a-a3cb-8e048aa7ffe9
+
+	column date_key
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 41af84eb-0c5f-5cce-bcc0-6c98880c25d2
+		summarizeBy: none
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column commodity_id
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 7b799671-70d0-5530-a4a1-678988b968df
+		summarizeBy: none
+		sourceColumn: commodity_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column country_id
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 5315c1f8-f45f-5691-ad25-99df022e96dd
+		summarizeBy: none
+		sourceColumn: country_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Value Rs Cr'
+		dataType: double
+		formatString: #,0.00
+		isHidden
+		lineageTag: 9ce6f9c4-7813-5022-a2ef-068e2f43e7df
+		summarizeBy: none
+		sourceColumn: Value Rs Cr
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Value US$ Mn'
+		dataType: double
+		formatString: #,0.00
+		isHidden
+		lineageTag: a8dbcd02-a41e-5367-9743-47686c99da6d
+		summarizeBy: none
+		sourceColumn: Value US$ Mn
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Imports = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document ( File.Contents ( Text.TrimEnd ( DataFolder, {"\", "/"} ) & "\fact_imports.csv" ), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv] ),
+					Promoted = Table.PromoteHeaders ( Source, [PromoteAllScalars = true] ),
+					Typed = Table.TransformColumnTypes ( Promoted, {{"date_key", Int64.Type}, {"commodity_id", Int64.Type}, {"country_id", Int64.Type}, {"value_inr_cr", type number}, {"value_usd_mn", type number}}, "en-US" ),
+					Renamed = Table.RenameColumns ( Typed, {{"value_inr_cr", "Value Rs Cr"}, {"value_usd_mn", "Value US$ Mn"}} )
+				in
+					Renamed
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,5 @@
+/// Folder that contains the processed CSV files (data\processed inside the project)
+expression DataFolder = "C:\india-china-import-analytics\data\processed" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 79d1c8d5-3404-526c-85c3-2f6e9477a0dd
+
+	annotation PBI_ResultType = Text
